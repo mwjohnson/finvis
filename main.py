@@ -77,12 +77,12 @@ def print_missing_stores(df_map, unique):
 
 def check_missing(df):
     unique = print_unique_stores(df)
-    df_map = dedupe_mapping_csv(path="C:/mwj/finance/data/mapping.csv")
+    df_map = dedupe_mapping_csv(path="./data/mapping.csv")
     print_missing_stores(df_map, unique)
 
 def main():
-    df = load_all_data("C:/mwj/finance/data")
-    df.to_csv("C:/mwj/finance/data/transactions.csv", index=False)
+    df = load_all_data("./data")
+    df.to_csv("./data/transactions.csv", index=False)
     print('main')
 
 
