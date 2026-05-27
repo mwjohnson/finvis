@@ -1,16 +1,18 @@
-import streamlit as st
-import pandas as pd
 import altair as alt
+import pandas as pd
+import streamlit as st
+
 
 # -----------------------------
 # Load & prepare data
 # -----------------------------
 @st.cache_data
 def load_data():
-    df = pd.read_csv("data/transactions.csv")
+    df = pd.read_csv("./data/transactions.csv")
     df["date"] = pd.to_datetime(df["date"])
     df["month"] = df["date"].dt.to_period("M").astype(str)
     return df
+
 
 df = load_data()
 
@@ -37,7 +39,6 @@ categories = st.sidebar.multiselect(
 if set(categories) != set(all_categories) and select_all_categories:
     st.sidebar.warning("You modified the selection — unchecking 'Select all categories'.")
 
-
 all_stores = sorted(df["store_raw"].unique())
 
 # Checkbox
@@ -57,8 +58,7 @@ if set(stores) != set(all_stores) and select_all_stores:
 df_filtered = df[
     df["category"].isin(categories) &
     df["store_raw"].isin(stores)
-]
-
+    ]
 
 # -----------------------------
 # Date range filter
@@ -82,8 +82,7 @@ df_filtered = df[
     (df["date"] <= pd.to_datetime(end_date)) &
     df["category"].isin(categories) &
     df["store_raw"].isin(stores)
-]
-
+    ]
 
 # -----------------------------
 # Summary metrics
@@ -92,7 +91,8 @@ st.subheader("📊 Summary Metrics")
 
 col1, col2, col3 = st.columns(3)
 
-col1.metric("Total Spend", f"¥{df_filtered['amount'].sum():,.0f}")
+df_filtered["amount"] = pd.to_numeric(df_filtered["amount"], errors="coerce")
+col1.metric("Total Spend", f"{df_filtered['amount'].sum():,.0f}")
 col2.metric("Transactions", len(df_filtered))
 col3.metric("Unique Stores", df_filtered["store_raw"].nunique())
 
@@ -109,7 +109,7 @@ line_chart = alt.Chart(daily).mark_line().encode(
     tooltip=["date:T", "amount:Q"]
 ).properties(height=300)
 
-st.altair_chart(line_chart, use_container_width=True)
+st.altair_chart(line_chart, width='stretch')
 
 # -----------------------------
 # Category breakdown
@@ -124,7 +124,7 @@ bar = alt.Chart(cat).mark_bar().encode(
     tooltip=["category", "amount"]
 ).properties(height=400)
 
-st.altair_chart(bar, use_container_width=True)
+st.altair_chart(bar, width='stretch')
 
 # -----------------------------
 # Monthly totals bar chart
@@ -144,7 +144,7 @@ monthly_bar = alt.Chart(monthly_totals).mark_bar().encode(
     tooltip=["month", "amount"]
 ).properties(height=300)
 
-st.altair_chart(monthly_bar, use_container_width=True)
+st.altair_chart(monthly_bar, width='stretch')
 
 # -----------------------------
 # Top categories this month
@@ -171,7 +171,7 @@ else:
         tooltip=["category", "amount"]
     ).properties(height=300)
 
-    st.altair_chart(cat_bar, use_container_width=True)
+    st.altair_chart(cat_bar, width='stretch')
 
 # -----------------------------
 # Average cost + standard deviation
@@ -199,7 +199,7 @@ error_bars = base.mark_errorbar(extent="stdev")
 
 chart = (bars + error_bars).properties(height=400)
 
-st.altair_chart(chart, use_container_width=True)
+st.altair_chart(chart, width='stretch')
 
 # -----------------------------
 # Average cost trend with std deviation band
@@ -236,7 +236,7 @@ band = alt.Chart(stats).mark_area(opacity=0.2).encode(
     y2="upper:Q"
 )
 
-st.altair_chart((band + line).properties(height=400), use_container_width=True)
+st.altair_chart((band + line).properties(height=400), width='stretch')
 
 # -----------------------------
 # Monthly heatmap
@@ -252,7 +252,7 @@ heatmap = alt.Chart(heat).mark_rect().encode(
     tooltip=["month", "category", "amount"]
 ).properties(height=500)
 
-st.altair_chart(heatmap, use_container_width=True)
+st.altair_chart(heatmap, width='stretch')
 
 # -----------------------------
 # Top stores
@@ -273,7 +273,7 @@ store_bar = alt.Chart(top_stores).mark_bar().encode(
     tooltip=["store_raw", "amount"]
 )
 
-st.altair_chart(store_bar, use_container_width=True)
+st.altair_chart(store_bar, width='stretch')
 
 # -----------------------------
 # Subscription tracking
@@ -289,7 +289,7 @@ subs_chart = alt.Chart(subs_monthly).mark_line(point=True).encode(
     tooltip=["month", "amount"]
 )
 
-st.altair_chart(subs_chart, use_container_width=True)
+st.altair_chart(subs_chart, width='stretch')
 
 # -----------------------------
 # Raw data

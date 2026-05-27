@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pandas as pd
+
 from sanitizer import load_sanitized_csv
 
 
@@ -33,7 +35,7 @@ def load_all_data(root_folder):
 
 def print_unique_stores(df):
     unique_stores = df["store_raw"].sort_values().unique()
-    #for s in unique_stores:
+    # for s in unique_stores:
     #  print(s)
 
     return unique_stores
@@ -57,6 +59,7 @@ def dedupe_mapping_csv(path="data/mapping.csv"):
 
     return df
 
+
 def find_missing_stores(df_map, unique):
     # Convert df_map store column to a set
     mapped = set(df_map["store"].astype(str).str.strip())
@@ -69,16 +72,19 @@ def find_missing_stores(df_map, unique):
 
     return sorted(missing)
 
+
 def print_missing_stores(df_map, unique):
     missing_stores = find_missing_stores(df_map, unique)
     print("Missing stores:")
     for s in missing_stores:
         print(s)
 
+
 def check_missing(df):
     unique = print_unique_stores(df)
     df_map = dedupe_mapping_csv(path="./data/mapping.csv")
     print_missing_stores(df_map, unique)
+
 
 def main():
     df = load_all_data("./data")
@@ -86,12 +92,6 @@ def main():
     print('main')
 
 
-
-
-
 if __name__ == "__main__":
     main()
     print('wait')
-
-
-

@@ -1,4 +1,5 @@
 import csv
+import logging
 from io import StringIO
 from pathlib import Path
 
@@ -13,6 +14,7 @@ def detect_encoding(path):
 
 
 import re
+
 
 def fix_merchant_commas(line):
     # Only process rows that start with a date
@@ -47,7 +49,7 @@ def fix_merchant_commas(line):
 
     # Append remaining fields after the price
     price_index = 1 + len(merchant_parts)
-    merged.extend(parts[price_index+1:])
+    merged.extend(parts[price_index + 1:])
 
     return ",".join(merged)
 
@@ -136,11 +138,9 @@ def assign_column_names(df):
     return df
 
 
-
 def parse_dates(df):
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
     return df
-
 
 
 MAPPING_PATH = Path("data/mapping.csv")
@@ -158,7 +158,10 @@ def assign_category(df):
 def drop_summary_row(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return df
-    parsed = pd.to_datetime(df.iloc[:, 0], errors="coerce")  # Try parsing the date column
+    try:
+        parsed = pd.to_datetime(df.iloc[:, 0], format="%Y/%m/%d", errors="coerce")  # Try parsing the date column
+    except Exception as e:
+        logging.info(f"{e}")
     df = df[~parsed.isna()].reset_index(drop=True)  # Keep only rows where the date parsed successfully
     return df
 
@@ -176,7 +179,6 @@ def fix_square_store_names(df):
         df.loc[mask, "store_raw"] = name + '-' + real_names
 
     return df
-
 
 
 def load_sanitized_csv(path):
